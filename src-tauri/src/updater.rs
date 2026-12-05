@@ -5,6 +5,7 @@ use std::cmp::Ordering;
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 
@@ -17,7 +18,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 #[cfg(windows)]
-const DETACHED_PROCESS: u32 = 0x00000008;
+const CREATE_NEW_PROCESS_GROUP: u32 = 0x00000200;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct AppUpdateInfo {
@@ -518,39 +519,54 @@ pub async fn download_and_apply_update(
 
     let pid = std::process::id();
     let script_path =
-        std::env::temp_dir().join(format!("build_cleaner_self_update_{pid}.ps1"));
-    let script_content = r#"param([int]$OldPid, [string]$TargetExe, [string]$NewExe)
-$ErrorActionPreference = 'SilentlyContinue'
-for ($i = 0; $i -lt 50; $i++) {
-  if (-not (Get-Process -Id $OldPid)) { break }
-  Start-Sleep -Milliseconds 500
-}
-$backup = "$TargetExe.old"
-$swapped = $false
-for ($j = 0; $j -lt 20; $j++) {
-  try {
-    if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force -ErrorAction Stop }
-    if (Test-Path -LiteralPath $TargetExe) { Move-Item -LiteralPath $TargetExe -Destination $backup -Force -ErrorAction Stop }
-    Move-Item -LiteralPath $NewExe -Destination $TargetExe -Force -ErrorAction Stop
-    $swapped = $true
-    break
-  } catch {
-    Start-Sleep -Milliseconds 500
-  }
-}
-if ($swapped) {
-  if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force }
-  Start-Process -FilePath $TargetExe -WorkingDirectory (Split-Path -Parent $TargetExe)
-} else {
-  if ((-not (Test-Path -LiteralPath $TargetExe)) -and (Test-Path -LiteralPath $backup)) {
-    Move-Item -LiteralPath $backup -Destination $TargetExe -Force
-  }
-  if (Test-Path -LiteralPath $TargetExe) {
-    Start-Process -FilePath $TargetExe -WorkingDirectory (Split-Path -Parent $TargetExe)
-  }
-}
-Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force
-"#;
+        std::env::temp_dir().join(format!("build_cleaner_self_update_{pid}.cmd"));
+    let target_exe_str = current_exe.to_string_lossy().to_string();
+    let new_exe_str = new_exe_path.to_string_lossy().to_string();
+    let backup_exe_str = format!("{target_exe_str}.old");
+    let work_dir_str = exe_dir.to_string_lossy().to_string();
+
+    let script_content = format!(
+        "@echo off\r\n\
+setlocal EnableExtensions\r\n\
+set \"OLD_PID={pid}\"\r\n\
+set \"TARGET_EXE={target_exe_str}\"\r\n\
+set \"NEW_EXE={new_exe_str}\"\r\n\
+set \"BACKUP_EXE={backup_exe_str}\"\r\n\
+set \"WORK_DIR={work_dir_str}\"\r\n\
+\r\n\
+set /a WAIT_COUNT=0\r\n\
+:wait_loop\r\n\
+tasklist /NH /FI \"PID eq %OLD_PID%\" 2>nul | find /I \"%OLD_PID%\" >nul\r\n\
+if errorlevel 1 goto do_swap\r\n\
+set /a WAIT_COUNT+=1\r\n\
+if %WAIT_COUNT% GEQ 50 goto do_swap\r\n\
+ping 127.0.0.1 -n 2 >nul\r\n\
+goto wait_loop\r\n\
+\r\n\
+:do_swap\r\n\
+set /a SWAP_TRY=0\r\n\
+:swap_loop\r\n\
+if exist \"%BACKUP_EXE%\" del /f /q \"%BACKUP_EXE%\" >nul 2>nul\r\n\
+if exist \"%TARGET_EXE%\" move /Y \"%TARGET_EXE%\" \"%BACKUP_EXE%\" >nul 2>nul\r\n\
+if exist \"%NEW_EXE%\" move /Y \"%NEW_EXE%\" \"%TARGET_EXE%\" >nul 2>nul\r\n\
+if exist \"%TARGET_EXE%\" if not exist \"%NEW_EXE%\" goto swap_ok\r\n\
+set /a SWAP_TRY+=1\r\n\
+if %SWAP_TRY% GEQ 20 goto swap_fail\r\n\
+ping 127.0.0.1 -n 2 >nul\r\n\
+goto swap_loop\r\n\
+\r\n\
+:swap_ok\r\n\
+if exist \"%BACKUP_EXE%\" del /f /q \"%BACKUP_EXE%\" >nul 2>nul\r\n\
+start \"\" /D \"%WORK_DIR%\" \"%TARGET_EXE%\"\r\n\
+goto cleanup\r\n\
+\r\n\
+:swap_fail\r\n\
+if not exist \"%TARGET_EXE%\" if exist \"%BACKUP_EXE%\" move /Y \"%BACKUP_EXE%\" \"%TARGET_EXE%\" >nul 2>nul\r\n\
+if exist \"%TARGET_EXE%\" start \"\" /D \"%WORK_DIR%\" \"%TARGET_EXE%\"\r\n\
+\r\n\
+:cleanup\r\n\
+(goto) 2>nul & del /f /q \"%~f0\"\r\n"
+    );
     fs::write(&script_path, script_content)
         .map_err(|e| format!("Failed writing self-update helper script: {e}"))?;
 
@@ -566,24 +582,13 @@ Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force
         },
     );
 
-    let mut cmd = std::process::Command::new("powershell.exe");
-    cmd.args([
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-WindowStyle",
-        "Hidden",
-        "-File",
-        &script_path.to_string_lossy(),
-        "-OldPid",
-        &pid.to_string(),
-        "-TargetExe",
-        &current_exe.to_string_lossy(),
-        "-NewExe",
-        &new_exe_path.to_string_lossy(),
-    ]);
+    let mut cmd = std::process::Command::new("cmd.exe");
+    cmd.args(["/C", &script_path.to_string_lossy()]);
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
     #[cfg(windows)]
-    cmd.creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS);
+    cmd.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP);
 
     cmd.spawn()
         .map_err(|e| format!("Failed launching self-update helper: {e}"))?;
@@ -592,6 +597,8 @@ Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(250));
         app_exit.exit(0);
+        std::thread::sleep(Duration::from_millis(400));
+        std::process::exit(0);
     });
 
     Ok(())
