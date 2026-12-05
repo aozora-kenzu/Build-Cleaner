@@ -1,0 +1,17 @@
+# Dependencies & Frontend build
+node_modules/
+dist/
+
+# Tauri & Rust build outputs
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Portable runtime data
+data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
