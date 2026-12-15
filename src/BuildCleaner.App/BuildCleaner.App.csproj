@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <AssemblyName>BuildCleaner</AssemblyName>
+    <RootNamespace>BuildCleaner.App</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <Authors>Aozora Kenzu</Authors>
+    <Company>AKZ Team</Company>
+    <Product>Build-Cleaner</Product>
+    <Copyright>Copyright (c) 2026 Aozora Kenzu / AKZ Team</Copyright>
+    <PackageProjectUrl>https://github.com/aozora-kenzu/Build-Cleaner</PackageProjectUrl>
+    <Description>Portable Windows desktop build artifact and cache cleaner for Rust, .NET, JavaScript, and Python workspaces.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BuildCleaner.Core\BuildCleaner.Core.csproj" />
+  </ItemGroup>
+
+</Project>

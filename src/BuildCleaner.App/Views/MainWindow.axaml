@@ -1,0 +1,775 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BuildCleaner.App.ViewModels"
+        xmlns:ctrl="using:BuildCleaner.App.Controls"
+        x:Class="BuildCleaner.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Build-Cleaner"
+        Icon="avares://BuildCleaner/Assets/icon.ico"
+        Width="1260"
+        Height="780"
+        MinWidth="960"
+        MinHeight="640"
+        WindowDecorations="None"
+        Background="{StaticResource BgCanvasBrush}">
+
+  <Grid RowDefinitions="40,*,Auto">
+    <!-- Frameless Zed-Inspired Titlebar -->
+    <Border Grid.Row="0"
+            Background="{StaticResource BgSurfaceBrush}"
+            BorderBrush="{StaticResource BorderPrimaryBrush}"
+            BorderThickness="0,0,0,1"
+            PointerPressed="OnTitleBarPointerPressed">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" Margin="12,0" VerticalAlignment="Center">
+          <Image Source="avares://BuildCleaner/Assets/appicon.png" Width="18" Height="18" />
+          <TextBlock Text="Build-Cleaner"
+                     FontSize="12"
+                     FontWeight="Bold"
+                     Foreground="{StaticResource TextPrimaryBrush}"
+                     VerticalAlignment="Center" />
+          <Border Background="{StaticResource BgSubtleBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="4"
+                  Padding="6,1">
+            <TextBlock Text="{Binding AppVersion, StringFormat='v{0}'}"
+                       FontSize="10"
+                       Foreground="{StaticResource AccentBlueBrush}" />
+          </Border>
+        </StackPanel>
+
+        <TextBlock Grid.Column="1"
+                   Text="{Binding StatusBannerText}"
+                   FontSize="11"
+                   Foreground="{StaticResource TextSecondaryBrush}"
+                   VerticalAlignment="Center"
+                   Margin="8,0" />
+
+        <TextBlock Grid.Column="2"
+                   Text="{Binding ProgressDetailText}"
+                   FontSize="10"
+                   Foreground="{StaticResource TextMutedBrush}"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   Margin="8,0" />
+
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Margin="0,0,6,0" VerticalAlignment="Center">
+          <Button Click="OnOpenAboutClick"
+                  ToolTip.Tip="About Build-Cleaner"
+                  Background="{StaticResource BgSubtleBrush}"
+                  Foreground="{StaticResource TextPrimaryBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="4"
+                  Padding="8,3"
+                  FontSize="11">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <ctrl:HugeIcon IconName="information-circle" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Text="About" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Click="OnMinimizeClick"
+                  ToolTip.Tip="Minimize"
+                  Background="Transparent"
+                  Foreground="{StaticResource TextSecondaryBrush}"
+                  Padding="8,4">
+            <ctrl:HugeIcon IconName="minus" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+          </Button>
+          <Button Click="OnToggleMaximizeClick"
+                  ToolTip.Tip="Maximize / Restore"
+                  Background="Transparent"
+                  Foreground="{StaticResource TextSecondaryBrush}"
+                  Padding="8,4">
+            <ctrl:HugeIcon IconName="square" Width="11" Height="11" Foreground="{StaticResource TextSecondaryBrush}" />
+          </Button>
+          <Button Click="OnCloseClick"
+                  ToolTip.Tip="Close"
+                  Background="Transparent"
+                  Foreground="{StaticResource AccentRedBrush}"
+                  Padding="8,4">
+            <ctrl:HugeIcon IconName="cancel-01" Width="12" Height="12" Foreground="{StaticResource AccentRedBrush}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Main Dock Workspace -->
+    <Grid Grid.Row="1" ColumnDefinitions="284,*">
+      <!-- Left Sidebar -->
+      <Border Grid.Column="0"
+              Background="{StaticResource BgSurfaceBrush}"
+              BorderBrush="{StaticResource BorderPrimaryBrush}"
+              BorderThickness="0,0,1,0"
+              Padding="12">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="14">
+            <!-- Workspace Controls -->
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="WORKSPACES"
+                           FontSize="10"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="1"
+                        Click="OnRescanClick"
+                        IsEnabled="{Binding !IsScanning}"
+                        Background="{StaticResource BgSubtleBrush}"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="8,3"
+                        FontSize="10">
+                  <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <ctrl:HugeIcon IconName="refresh" Width="11" Height="11" Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="Rescan" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button Grid.Column="0"
+                        Click="OnAddWorkspaceClick"
+                        IsEnabled="{Binding !IsScanning}"
+                        Background="{StaticResource AccentBlueStrongBrush}"
+                        Foreground="#ffffff"
+                        CornerRadius="5"
+                        Padding="8,6"
+                        FontSize="11"
+                        HorizontalContentAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <ctrl:HugeIcon IconName="folder-add" Width="13" Height="13" Foreground="#ffffff" />
+                    <TextBlock Text="Add Folder" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="1"
+                        Click="OnScanAllClick"
+                        IsEnabled="{Binding !IsScanning}"
+                        Background="{StaticResource BgSubtleBrush}"
+                        Foreground="{StaticResource AccentBlueBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Padding="8,6"
+                        FontSize="11"
+                        HorizontalContentAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <ctrl:HugeIcon IconName="search-01" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+                    <TextBlock Text="Scan All" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+
+              <Button Click="OnSelectAllWorkspacesClick"
+                      Background="{StaticResource BgSubtleBrush}"
+                      Foreground="{StaticResource TextSecondaryBrush}"
+                      BorderBrush="{StaticResource BorderMutedBrush}"
+                      BorderThickness="1"
+                      CornerRadius="5"
+                      Padding="8,5"
+                      FontSize="11"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <ctrl:HugeIcon IconName="folder-01" Width="13" Height="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock Text="All Workspaces" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <ItemsControl ItemsSource="{Binding WorkspaceItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WorkspaceEntryItem">
+                    <Border Background="{StaticResource BgSubtleBrush}"
+                            BorderBrush="{StaticResource BorderMutedBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="8,6"
+                            Margin="0,0,0,6">
+                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                        <Button Grid.Column="0"
+                                Content="{Binding DisplayName}"
+                                Tag="{Binding RootPath}"
+                                Click="OnSelectWorkspaceClick"
+                                Background="Transparent"
+                                Foreground="{StaticResource TextPrimaryBrush}"
+                                Padding="0"
+                                FontSize="11"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding ItemCount}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="2"
+                                Tag="{Binding RootPath}"
+                                Click="OnRemoveWorkspaceClick"
+                                ToolTip.Tip="Remove workspace"
+                                Background="Transparent"
+                                Foreground="{StaticResource AccentRedBrush}"
+                                Padding="4,2">
+                          <ctrl:HugeIcon IconName="cancel-01" Width="11" Height="11" Foreground="{StaticResource AccentRedBrush}" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <!-- Scan & Clean Options -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="SCAN &amp; CLEAN OPTIONS"
+                         FontSize="10"
+                         FontWeight="Bold"
+                         Foreground="{StaticResource TextMutedBrush}" />
+
+              <CheckBox Content="Include full node_modules"
+                        IsChecked="{Binding IncludeNodeModules}"
+                        IsEnabled="{Binding !IsScanning}"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        FontSize="11" />
+
+              <CheckBox Content="Move to Windows Recycle Bin"
+                        IsChecked="{Binding UseRecycleBin}"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        FontSize="11" />
+
+              <CheckBox Content="Auto-check updates on startup"
+                        IsChecked="{Binding AutoCheckUpdate}"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        FontSize="11" />
+            </StackPanel>
+
+            <!-- Category Filters -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="CATEGORIES"
+                         FontSize="10"
+                         FontWeight="Bold"
+                         Foreground="{StaticResource TextMutedBrush}" />
+
+              <ItemsControl ItemsSource="{Binding CategoryFilters}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CategoryFilterOption">
+                    <Button Tag="{Binding Key}"
+                            Click="OnToggleCategoryFilterClick"
+                            Background="{StaticResource BgSubtleBrush}"
+                            BorderBrush="{StaticResource BorderMutedBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="8,5"
+                            Margin="0,0,0,4"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Label}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding FormattedSummary}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Right Content Area -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+        <!-- 4 Metric Cards -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*" ColumnSpacing="8" Margin="12,12,12,8">
+          <Border Grid.Column="0"
+                  Background="{StaticResource BgSurfaceBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12,10">
+            <StackPanel Spacing="2">
+              <TextBlock Text="RECLAIMABLE SPACE" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Text="{Binding ReclaimableSpaceText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Text="{Binding ReclaimableCountSubText}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1"
+                  Background="{StaticResource BgSurfaceBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12,10">
+            <StackPanel Spacing="2">
+              <TextBlock Text="SELECTED TARGETS" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Text="{Binding SelectedSpaceText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentGreenBrush}" />
+              <TextBlock Text="{Binding SelectedCountSubText}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="2"
+                  Background="{StaticResource BgSurfaceBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12,10">
+            <StackPanel Spacing="2">
+              <TextBlock Text="TOTAL FILES" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Text="{Binding TotalFilesText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+              <TextBlock Text="Across scanned caches" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="3"
+                  Background="{StaticResource BgSurfaceBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12,10">
+            <StackPanel Spacing="2">
+              <TextBlock Text="SCAN DURATION" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Text="{Binding ScanDurationText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentPurpleBrush}" />
+              <TextBlock Text="{Binding ScanDurationSubText}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Search & Action Toolbar -->
+        <Border Grid.Row="1"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderPrimaryBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,8"
+                Margin="12,0,12,8">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBox Grid.Column="0"
+                     Text="{Binding SearchQuery}"
+                     PlaceholderText="Filter by project, relative path, or folder name..."
+                     FontSize="11" />
+
+            <ComboBox Grid.Column="1"
+                      SelectedIndex="0"
+                      SelectionChanged="OnSortSelectionChanged"
+                      FontSize="11">
+              <ComboBoxItem Content="Largest first" />
+              <ComboBoxItem Content="Recently modified" />
+              <ComboBoxItem Content="Path (A-Z)" />
+            </ComboBox>
+
+            <Button Grid.Column="2"
+                    Click="OnToggleSelectAllClick"
+                    Background="{StaticResource BgSubtleBrush}"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5"
+                    Padding="10,6"
+                    FontSize="11">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <ctrl:HugeIcon IconName="check-list" Width="13" Height="13" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="Toggle All" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Grid.Column="3"
+                    Click="OnOpenDeleteConfirmClick"
+                    IsEnabled="{Binding !IsDeleting}"
+                    Background="{StaticResource AccentRedBrush}"
+                    Foreground="#ffffff"
+                    CornerRadius="5"
+                    Padding="12,6"
+                    FontSize="11"
+                    FontWeight="Bold">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <ctrl:HugeIcon IconName="delete-02" Width="13" Height="13" Foreground="#ffffff" />
+                <TextBlock Text="Clean Selected" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- Scan Results List -->
+        <Border Grid.Row="2"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderPrimaryBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Margin="12,0,12,12"
+                Padding="8">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding VisibleRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ScanResultRowItem">
+                  <Border Background="{StaticResource BgSubtleBrush}"
+                          BorderBrush="{StaticResource BorderMutedBrush}"
+                          BorderThickness="1"
+                          CornerRadius="5"
+                          Padding="10,7"
+                          Margin="0,0,0,6">
+                    <Grid ColumnDefinitions="Auto,2*,140,110,90,Auto" ColumnSpacing="8">
+                      <CheckBox Grid.Column="0"
+                                IsChecked="{Binding IsSelected}"
+                                Tag="{Binding Id}"
+                                Click="OnRowCheckboxClick"
+                                VerticalAlignment="Center" />
+
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{Binding ProjectName}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                          <TextBlock Text="{Binding CategoryLabel}" FontSize="10" Foreground="{StaticResource AccentBlueBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding FullPath}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding FormattedSize}"
+                                 FontSize="11"
+                                 FontWeight="Bold"
+                                 Foreground="{StaticResource TextPrimaryBrush}"
+                                 VerticalAlignment="Center"
+                                 HorizontalAlignment="Right" />
+
+                      <TextBlock Grid.Column="3"
+                                 Text="{Binding FormattedFiles, StringFormat='{}{0} files'}"
+                                 FontSize="10"
+                                 Foreground="{StaticResource TextSecondaryBrush}"
+                                 VerticalAlignment="Center"
+                                 HorizontalAlignment="Right" />
+
+                      <TextBlock Grid.Column="4"
+                                 Text="{Binding ModifiedRelative}"
+                                 FontSize="10"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 VerticalAlignment="Center"
+                                 HorizontalAlignment="Right" />
+
+                      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Tag="{Binding FullPath}"
+                                Click="OnCopyPathClick"
+                                ToolTip.Tip="Copy path"
+                                Background="{StaticResource BgSurfaceBrush}"
+                                Foreground="{StaticResource TextSecondaryBrush}"
+                                BorderBrush="{StaticResource BorderPrimaryBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,3"
+                                FontSize="10">
+                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ctrl:HugeIcon IconName="copy-01" Width="11" Height="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="Copy" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                        <Button Tag="{Binding FullPath}"
+                                Click="OnOpenExplorerClick"
+                                ToolTip.Tip="Open in Explorer"
+                                Background="{StaticResource BgSurfaceBrush}"
+                                Foreground="{StaticResource AccentBlueBrush}"
+                                BorderBrush="{StaticResource BorderPrimaryBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="6,3"
+                                FontSize="10">
+                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <ctrl:HugeIcon IconName="folder-open" Width="11" Height="11" Foreground="{StaticResource AccentBlueBrush}" />
+                            <TextBlock Text="Open" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Collapsible Live Logs Dock -->
+    <Border Grid.Row="2"
+            Background="{StaticResource BgLogBrush}"
+            BorderBrush="{StaticResource BorderPrimaryBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="12,6">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <ctrl:HugeIcon IconName="terminal" Width="12" Height="12" Foreground="{StaticResource TextMutedBrush}" />
+            <TextBlock Text="LIVE ACTIVITY LOG"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1"
+                  Content="Toggle Log"
+                  Click="OnToggleLogsClick"
+                  Background="{StaticResource BgSurfaceBrush}"
+                  Foreground="{StaticResource TextSecondaryBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="4"
+                  Padding="8,2"
+                  FontSize="10" />
+        </Grid>
+
+        <Border IsVisible="{Binding IsLogsExpanded}"
+                Background="{StaticResource BgLogBrush}"
+                BorderBrush="{StaticResource BorderMutedBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                MaxHeight="120"
+                Padding="6">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding LogLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}"
+                             FontSize="10"
+                             Foreground="{StaticResource TextSecondaryBrush}"
+                             TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- Toast Notifications Overlay -->
+    <ItemsControl Grid.Row="1"
+                  ItemsSource="{Binding Toasts}"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Bottom"
+                  Margin="16">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ToastNotification">
+          <Border Background="{StaticResource BgSurfaceBrush}"
+                  BorderBrush="{StaticResource AccentBlueBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12,8"
+                  Margin="0,0,0,8"
+                  MaxWidth="360">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Tag="{Binding Id}"
+                      Click="OnDismissToastClick"
+                      ToolTip.Tip="Dismiss"
+                      Background="Transparent"
+                      Foreground="{StaticResource TextMutedBrush}"
+                      Padding="4,2">
+                <ctrl:HugeIcon IconName="cancel-01" Width="11" Height="11" Foreground="{StaticResource TextMutedBrush}" />
+              </Button>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!-- Custom Confirmation Modal -->
+    <Border Grid.RowSpan="3"
+            IsVisible="{Binding IsConfirmModalOpen}"
+            Background="#88010409">
+      <Border Background="{StaticResource BgSurfaceBrush}"
+              BorderBrush="{StaticResource BorderPrimaryBrush}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="20"
+              MaxWidth="440"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding ConfirmTitleText}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+          <TextBlock Text="{Binding ConfirmMessageText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    Click="OnCancelDeleteConfirmClick"
+                    Background="{StaticResource BgSubtleBrush}"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5"
+                    Padding="12,6"
+                    FontSize="11" />
+            <Button Content="Confirm Clean"
+                    Click="OnConfirmDeleteClick"
+                    Background="{StaticResource AccentRedBrush}"
+                    Foreground="#ffffff"
+                    CornerRadius="5"
+                    Padding="12,6"
+                    FontSize="11"
+                    FontWeight="Bold" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- GitHub Dark About & Update Modal -->
+    <Border Grid.RowSpan="3"
+            IsVisible="{Binding IsAboutModalOpen}"
+            Background="#88010409">
+      <Border Background="{StaticResource BgSurfaceBrush}"
+              BorderBrush="{StaticResource BorderPrimaryBrush}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="20"
+              MaxWidth="520"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Image Grid.Column="0" Source="avares://BuildCleaner/Assets/appicon.png" Width="40" Height="40" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="Build-Cleaner" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+              <TextBlock Text="Portable Build Artifact &amp; Cache Cleaner (.NET 10 + Avalonia 12)" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+            <Border Grid.Column="2"
+                    Background="{StaticResource BgSubtleBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8,3"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding AppVersion, StringFormat='v{0}'}" FontSize="11" Foreground="{StaticResource AccentBlueBrush}" />
+            </Border>
+          </Grid>
+
+          <!-- Application Update Card -->
+          <Border Background="{StaticResource BgLogBrush}"
+                  BorderBrush="{StaticResource BorderPrimaryBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12">
+            <StackPanel Spacing="6">
+              <TextBlock Text="APPLICATION UPDATE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Text="{Binding UpdateStatusSummary}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding UpdateProgressText}" FontSize="10" Foreground="{StaticResource AccentBlueBrush}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                <Button Click="OnCheckUpdateClick"
+                        IsEnabled="{Binding !IsCheckingUpdate}"
+                        Background="{StaticResource BgSubtleBrush}"
+                        Foreground="{StaticResource TextPrimaryBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Padding="10,5"
+                        FontSize="11">
+                  <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <ctrl:HugeIcon IconName="refresh" Width="12" Height="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                    <TextBlock Text="Check Now" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Click="OnInstallUpdateClick"
+                        IsVisible="{Binding UpdateAvailable}"
+                        IsEnabled="{Binding !IsInstallingUpdate}"
+                        Background="{StaticResource AccentGreenBrush}"
+                        Foreground="#0d1117"
+                        CornerRadius="5"
+                        Padding="10,5"
+                        FontSize="11"
+                        FontWeight="Bold">
+                  <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <ctrl:HugeIcon IconName="download-04" Width="12" Height="12" Foreground="#0d1117" />
+                    <TextBlock Text="{Binding UpdateActionLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Key-Value Metadata Table -->
+          <Border Background="{StaticResource BgLogBrush}"
+                  BorderBrush="{StaticResource BorderMutedBrush}"
+                  BorderThickness="1"
+                  CornerRadius="6"
+                  Padding="12,10">
+            <Grid ColumnDefinitions="110,*"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="4"
+                  ColumnSpacing="8">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Version" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding AppVersion, StringFormat='v{0}'}" FontSize="10" Foreground="{StaticResource TextPrimaryBrush}" />
+
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="Developer" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="Aozora Kenzu" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="Organization" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Text="AKZ Team" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+
+              <TextBlock Grid.Row="3" Grid.Column="0" Text="Email" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="aozora@botsec.dev" FontSize="10" Foreground="{StaticResource AccentBlueBrush}" />
+
+              <TextBlock Grid.Row="4" Grid.Column="0" Text="Website" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Text="https://botsec.dev" FontSize="10" Foreground="{StaticResource AccentBlueBrush}" />
+
+              <TextBlock Grid.Row="5" Grid.Column="0" Text="Telegram" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="5" Grid.Column="1" Text="@AozoraKZ (https://t.me/AozoraKZ)" FontSize="10" Foreground="{StaticResource AccentBlueBrush}" />
+
+              <TextBlock Grid.Row="6" Grid.Column="0" Text="GitHub" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="6" Grid.Column="1" Text="https://github.com/aozora-kenzu" FontSize="10" Foreground="{StaticResource AccentBlueBrush}" />
+
+              <TextBlock Grid.Row="7" Grid.Column="0" Text="License" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="7" Grid.Column="1" Text="MIT License (Copyright (c) 2026 Aozora Kenzu / AKZ Team)" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+
+              <TextBlock Grid.Row="8" Grid.Column="0" Text="Stack" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="8" Grid.Column="1" Text=".NET 10 + Avalonia UI 12 (Portable win-x64)" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" />
+
+              <TextBlock Grid.Row="9" Grid.Column="0" Text="App Folder" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding AppFolderPath}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+
+              <TextBlock Grid.Row="10" Grid.Column="0" Text="Data Folder" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+              <TextBlock Grid.Row="10" Grid.Column="1" Text="{Binding DataFolderPath}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Click="OnOpenGitHubProfileClick"
+                    Background="{StaticResource BgSubtleBrush}"
+                    Foreground="{StaticResource TextPrimaryBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5"
+                    Padding="10,6"
+                    FontSize="11">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <ctrl:HugeIcon IconName="github" Width="13" Height="13" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="GitHub Profile" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Click="OnOpenTelegramClick"
+                    Background="{StaticResource BgSubtleBrush}"
+                    Foreground="{StaticResource AccentBlueBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5"
+                    Padding="10,6"
+                    FontSize="11">
+              <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <ctrl:HugeIcon IconName="telegram" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+                <TextBlock Text="Telegram" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Content="Close"
+                    Click="OnCloseAboutClick"
+                    Background="{StaticResource AccentBlueStrongBrush}"
+                    Foreground="#ffffff"
+                    CornerRadius="5"
+                    Padding="12,6"
+                    FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

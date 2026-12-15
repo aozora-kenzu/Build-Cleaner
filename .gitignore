@@ -1,0 +1,29 @@
+# Build outputs & .NET / Visual Studio artifacts
+dist/
+bin/
+obj/
+.vs/
+node_modules/
+*.user
+*.suo
+*.cache
+
+# Portable runtime data & local secrets
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+settings.json
+
+# Agent / review / release notes artifacts
+PLAN.md
+REVIEW.md
+RELEASE_NOTES.md
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

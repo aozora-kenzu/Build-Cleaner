@@ -1,0 +1,81 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BuildCleaner.App.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <FontFamily x:Key="AppFont">avares://BuildCleaner/Assets/Fonts/#Ioskeley Mono Medium</FontFamily>
+
+    <!-- Strict GitHub Dark Palette -->
+    <Color x:Key="BgCanvasColor">#0d1117</Color>
+    <Color x:Key="BgSurfaceColor">#161b22</Color>
+    <Color x:Key="BgLogColor">#010409</Color>
+    <Color x:Key="BgSubtleColor">#1c2128</Color>
+    <Color x:Key="BgSelectedColor">#11223b</Color>
+
+    <Color x:Key="BorderPrimaryColor">#30363d</Color>
+    <Color x:Key="BorderMutedColor">#21262d</Color>
+
+    <Color x:Key="TextPrimaryColor">#e6edf3</Color>
+    <Color x:Key="TextSecondaryColor">#8b949e</Color>
+    <Color x:Key="TextMutedColor">#7d8590</Color>
+
+    <Color x:Key="AccentBlueColor">#58a6ff</Color>
+    <Color x:Key="AccentBlueStrongColor">#2f81f7</Color>
+    <Color x:Key="AccentGreenColor">#3fb950</Color>
+    <Color x:Key="AccentRedColor">#f85149</Color>
+    <Color x:Key="AccentOrangeColor">#d29922</Color>
+    <Color x:Key="AccentPurpleColor">#bc8cff</Color>
+    <Color x:Key="AccentYellowColor">#e3b341</Color>
+
+    <SolidColorBrush x:Key="BgCanvasBrush" Color="{StaticResource BgCanvasColor}" />
+    <SolidColorBrush x:Key="BgSurfaceBrush" Color="{StaticResource BgSurfaceColor}" />
+    <SolidColorBrush x:Key="BgLogBrush" Color="{StaticResource BgLogColor}" />
+    <SolidColorBrush x:Key="BgSubtleBrush" Color="{StaticResource BgSubtleColor}" />
+    <SolidColorBrush x:Key="BgSelectedBrush" Color="{StaticResource BgSelectedColor}" />
+
+    <SolidColorBrush x:Key="BorderPrimaryBrush" Color="{StaticResource BorderPrimaryColor}" />
+    <SolidColorBrush x:Key="BorderMutedBrush" Color="{StaticResource BorderMutedColor}" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+
+    <SolidColorBrush x:Key="AccentBlueBrush" Color="{StaticResource AccentBlueColor}" />
+    <SolidColorBrush x:Key="AccentBlueStrongBrush" Color="{StaticResource AccentBlueStrongColor}" />
+    <SolidColorBrush x:Key="AccentGreenBrush" Color="{StaticResource AccentGreenColor}" />
+    <SolidColorBrush x:Key="AccentRedBrush" Color="{StaticResource AccentRedColor}" />
+    <SolidColorBrush x:Key="AccentOrangeBrush" Color="{StaticResource AccentOrangeColor}" />
+    <SolidColorBrush x:Key="AccentPurpleBrush" Color="{StaticResource AccentPurpleColor}" />
+    <SolidColorBrush x:Key="AccentYellowBrush" Color="{StaticResource AccentYellowColor}" />
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+      <Setter Property="Background" Value="{StaticResource BgCanvasBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+      <Setter Property="Background" Value="{StaticResource BgLogBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderPrimaryBrush}" />
+      <Setter Property="CaretBrush" Value="{StaticResource AccentBlueBrush}" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="FontFamily" Value="{StaticResource AppFont}" />
+      <Setter Property="Background" Value="{StaticResource BgSubtleBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderPrimaryBrush}" />
+    </Style>
+  </Application.Styles>
+</Application>
